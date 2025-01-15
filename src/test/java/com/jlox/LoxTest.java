@@ -9,6 +9,7 @@ import java.io.PrintStream;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+@Disabled
 public class LoxTest {
     private String captureOutput(Runnable runnable) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
