@@ -14,6 +14,13 @@ class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     }
 
     @Override
+    public String visitReturnStmt(Stmt.Return stmt) {
+        if (stmt.value == null)
+            return "(return)";
+        return parenthesize("return", stmt.value);
+    }
+
+    @Override
     public String visitFunctionStmt(Stmt.Function stmt) {
         StringBuilder builder = new StringBuilder();
         builder.append("(fun " + stmt.name.lexeme + "(");
