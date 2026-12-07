@@ -15,34 +15,37 @@ A tree-walk interpreter for the [Lox programming language](https://craftinginter
 
 ## Prerequisites
 
-- Java 11+
-- Maven (or use the included Maven wrapper)
-
-## Build
-
-```bash
-./mvnw package -q
-```
+- JDK 11+ (`java` on your PATH, or set `JAVA_HOME`)
+- Python 3 for the helper commands
 
 ## Run
 
-Run a script file:
+The helper compiles jlox automatically using the included Maven wrapper. Run a script file:
 
-```bash
-java -cp target/jlox-1.0.jar com.jlox.Lox script.lox
+```sh
+python runLox.py path/to/program.lox
 ```
 
-Start the interactive REPL:
+Running `python runLox.py` with no arguments runs `script.lox` from the project directory, if present. Start the interactive REPL with:
 
-```bash
-java -cp target/jlox-1.0.jar com.jlox.Lox
+```sh
+python runLox.py -i
 ```
 
-Or use the Python helper:
+## Print a Syntax Tree
 
-```bash
-python runLox.py          # runs script.lox
-python runLox.py -i       # starts the REPL
+Use `ast` to parse a script and print one tree per top-level statement without running the script.
+
+```sh
+python runLox.py ast path/to/program.lox
+```
+
+## Package a JAR
+
+To create `target/jlox-1.0.jar` as a separate artifact:
+
+```sh
+python runLox.py build
 ```
 
 ## Run Tests

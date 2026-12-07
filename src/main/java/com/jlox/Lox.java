@@ -14,20 +14,22 @@ public class Lox {
     static boolean hadRuntimeError = false;
 
     public static void main(String[] args) throws IOException {
-        if (args.length > 1) {
-            System.out.println("Usage: jlox [script]");
-            // System.exit(64);
+        if (args.length == 2 && args[0].equals("--ast")) {
+            runFile(args[1], true);
+        } else if (args.length > 1 || (args.length == 1 && args[0].equals("--ast"))) {
+            System.err.println("Usage: jlox [script | --ast script]");
+            System.exit(64);
         } else if (args.length == 1) {
             System.out.println(args[0]);
-            runFile(args[0]);
+            runFile(args[0], false);
         } else {
             runPrompt();
         }
     }
 
-    private static void runFile(String path) throws IOException {
+    private static void runFile(String path, boolean printAst) throws IOException {
         byte[] bytes = Files.readAllBytes(Paths.get(path));
-        run(new String(bytes, Charset.defaultCharset()));
+        run(new String(bytes, Charset.defaultCharset()), printAst);
         if (hadError)
             System.exit(65);
         if (hadRuntimeError)
@@ -43,12 +45,12 @@ public class Lox {
             String line = reader.readLine();
             if (line == null)
                 break;
-            run(line);
+            run(line, false);
             hadError = false;
         }
     }
 
-    private static void run(String source) {
+    private static void run(String source, boolean printAst) {
         Scanner scanner = new Scanner(source);
         List<Token> tokens = scanner.scanTokens();
 
@@ -58,7 +60,14 @@ public class Lox {
         if (hadError)
             return;
 
-        interpreter.interpret(statements);
+        if (printAst) {
+            AstPrinter printer = new AstPrinter();
+            for (Stmt statement : statements) {
+                System.out.println(printer.print(statement));
+            }
+        } else {
+            interpreter.interpret(statements);
+        }
     }
 
     static void error(int line, String message) {
