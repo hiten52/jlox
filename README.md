@@ -8,6 +8,8 @@ A tree-walk interpreter for the [Lox programming language](https://craftinginter
 - Arithmetic (`+`, `-`, `*`, `/`), comparison (`<`, `>`, `<=`, `>=`, `==`, `!=`), and logical (`and`, `or`, `!`) operators
 - Control flow: `if`/`else`, `while`, `for`
 - First-class functions and closures
+- Classes with `init` constructors, instance fields, methods, and `this`
+- Single inheritance with `class Child < Parent`, method overrides, and `super.method()`
 - `print` statement
 - `return` statements
 - Block scoping
@@ -20,13 +22,13 @@ A tree-walk interpreter for the [Lox programming language](https://craftinginter
 
 ## Run
 
-The helper compiles jlox automatically using the included Maven wrapper. Run a script file:
+From the project root, run a script with the launcher. It compiles jlox automatically using the included Maven wrapper.
 
 ```sh
 python runLox.py path/to/program.lox
 ```
 
-Running `python runLox.py` with no arguments runs `script.lox` from the project directory, if present. Start the interactive REPL with:
+Running `python runLox.py` with no arguments runs `script.lox` from the project directory, if present. To start the interactive REPL, use:
 
 ```sh
 python runLox.py -i
@@ -50,25 +52,40 @@ python runLox.py build
 
 ## Run Tests
 
-```bash
-./mvnw test
+```sh
+./mvnw test       # macOS and Linux
+.\mvnw.cmd test   # Windows PowerShell
+```
+
+## Regenerate AST Classes
+
+Run the Java generator from the project root after changing the node definitions in `GenerateAst.java`. This overwrites `Expr.java` and `Stmt.java`.
+
+```sh
+java src/main/java/com/tool/GenerateAst.java src/main/java/com/jlox
 ```
 
 ## Example
 
 ```lox
-fun makeCounter() {
-  var i = 0;
-  fun count() {
-    i = i + 1;
-    print i;
+class Cake {
+  init(flavor) {
+    this.flavor = flavor;
   }
-  return count;
+
+  describe() {
+    return this.flavor + " cake";
+  }
 }
 
-var counter = makeCounter();
-counter(); // 1
-counter(); // 2
+class BirthdayCake < Cake {
+  describe() {
+    return super.describe() + " with candles";
+  }
+}
+
+var cake = BirthdayCake("Chocolate");
+print cake.describe(); // Chocolate cake with candles
 ```
 
 ## Project Structure
@@ -77,9 +94,13 @@ counter(); // 2
 src/main/java/com/jlox/    Interpreter source
   Scanner.java              Lexer — turns source into tokens
   Parser.java               Recursive descent parser — tokens to AST
+  Resolver.java             Resolves lexical scopes before execution
+  AstPrinter.java           Prints parsed syntax trees
   Interpreter.java          Tree-walk evaluator
   Environment.java          Variable scope chain
   LoxFunction.java          Runtime function representation
+  LoxClass.java             Class construction and method lookup
+  LoxInstance.java          Instance fields and bound methods
   Expr.java / Stmt.java     Generated AST node classes
 src/main/java/com/tool/
   GenerateAst.java          Utility to generate Expr/Stmt classes
