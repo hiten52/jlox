@@ -1,6 +1,7 @@
 package com.jlox;
 
 import java.util.List;
+import com.jlox.Stmt.Class;
 
 class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     String print(Expr expr) {
@@ -92,6 +93,10 @@ class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
     private void transform(StringBuilder builder, Object... parts) {
         for (Object part : parts) {
+            if (part instanceof List<?>) {
+                transform(builder, ((List<?>) part).toArray());
+                continue;
+            }
             builder.append(" ");
             if (part instanceof Expr) {
                 builder.append(((Expr) part).accept(this));
@@ -99,8 +104,6 @@ class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
                 builder.append(((Stmt) part).accept(this));
             } else if (part instanceof Token) {
                 builder.append(((Token) part).lexeme);
-            } else if (part instanceof List) {
-                transform(builder, ((List) part).toArray());
             } else {
                 builder.append(part);
             }
@@ -115,6 +118,11 @@ class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     @Override
     public String visitVariableExpr(Expr.Variable expr) {
         return expr.name.lexeme;
+    }
+
+    @Override
+    public String visitThisExpr(Expr.This expr) {
+        return expr.keyword.lexeme;
     }
 
     @Override
@@ -134,6 +142,16 @@ class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     @Override
     public String visitAssignExpr(Expr.Assign expr) {
         return parenthesize2("=", expr.name.lexeme, expr.value);
+    }
+
+    @Override
+    public String visitGetExpr(Expr.Get expr) {
+        return parenthesize2(".", expr.object, expr.name);
+    }
+
+    @Override
+    public String visitSetExpr(Expr.Set expr) {
+        return parenthesize2("=", expr.object, expr.name, expr.value);
     }
 
     @Override
@@ -167,6 +185,11 @@ class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 
         builder.append(")");
         return builder.toString();
+    }
+
+    @Override
+    public String visitClassStmt(Class stmt) {
+        return parenthesize2("class", stmt.name, stmt.methods);
     }
 
     public static void main(String[] args) {
